@@ -7,8 +7,8 @@ Thank you for considering contributing to ProductPulse.
 ## Development Setup
 
 ```bash
-git clone https://github.com/tryapitsynandrey-web/business-product-analytics.git
-cd business-product-analytics
+git clone https://github.com/tryapitsynandrey-web/ProductPulse.git
+cd ProductPulse
 python3 -m venv .venv
 source .venv/bin/activate
 make setup
@@ -62,3 +62,7 @@ duplicate serialization blocks to the pipeline.
 
 Open an issue on GitHub with a clear description, expected behavior, and
 steps to reproduce.
+
+## Before a release
+
+Run `make ci` and `make docker-check`. Both must pass. Regenerate the demo snapshot with `make reset-demo` when the pipeline output changes, and commit `data/` and `reports/` only in that case.

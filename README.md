@@ -1,11 +1,10 @@
 # ProductPulse — Business Product Analytics Decision Engine
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
-![CI](https://github.com/tryapitsynandrey-web/business-product-analytics/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/tryapitsynandrey-web/ProductPulse/actions/workflows/ci.yml/badge.svg)
 ![Pandas](https://img.shields.io/badge/Pandas-2.0%2B-150458?logo=pandas)
 ![Pytest](https://img.shields.io/badge/Pytest-7.0%2B-0A9EDC?logo=pytest)
-![Coverage](https://img.shields.io/badge/Coverage-100%25-brightgreen)
-![Architecture](https://img.shields.io/badge/Architecture-Modular-success)
+![Coverage](https://img.shields.io/badge/Core_coverage-100%25-brightgreen)
 
 ProductPulse is a modular, rule-based analytics decision engine built to convert
 raw operational signals from a SaaS product into explainable business decisions.
@@ -138,16 +137,16 @@ flowchart LR
 
 ### Tech Stack
 
-- **Language:** Python 3.10+
+- **Language:** Python 3.10–3.13 (tested in CI)
 - **Libraries:** Pandas, NumPy, PyYAML, Streamlit
-- **Testing:** Pytest (708 tests, 100% coverage gate)
+- **Testing:** Pytest (711 tests; 100% branch coverage gate on `src/` and the non-UI `app/` modules — the Streamlit views are excluded)
 - **Linting:** Ruff
 - **Type Checking:** Pyrefly
 
 ### Project Structure
 
 ```text
-business-product-analytics/
+ProductPulse/
 ├── config/              # Declarative configuration and governance files
 ├── data/                # Synthetic, processed, and export data
 ├── reports/             # Output markdown reports
@@ -323,7 +322,7 @@ make lint       # Run Ruff linter
 make format     # Apply Ruff formatting
 make typecheck  # Run Pyrefly type checker
 make coverage   # Run tests with coverage report
-make ci         # Full CI: compile + lint + typecheck + coverage
+make ci         # Full CI: compile + lint + format check + typecheck + coverage
 ```
 
 ### CI Pipeline
@@ -346,8 +345,6 @@ to `main`.
 | --- | --- |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development setup, architecture boundaries, contribution guide |
 | [CHANGELOG.md](CHANGELOG.md) | Version history and notable changes |
-| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Current implementation phase and capabilities |
-| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Pre-release verification steps |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layer diagram, data flow, ADRs, and scale boundaries |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Docs-silo bridge to the canonical contribution guide |
 | [docs/DEMO_FLOW.md](docs/DEMO_FLOW.md) | Guided portfolio and stakeholder review path |
