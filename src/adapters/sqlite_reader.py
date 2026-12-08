@@ -1,5 +1,6 @@
 import sqlite3
 import pandas as pd
+from contextlib import closing
 from pathlib import Path
 from typing import List, Union
 
@@ -18,7 +19,7 @@ class SQLiteReader:
         """Get a read-only connection to the database. Does not create files."""
         # URI mode requires sqlite3 to be compiled with URI support, which is true in modern Python
         # Using uri=True and mode=ro ensures we do not create a file
-        return sqlite3.connect(f"file:{self.db_path.absolute()}?mode=ro", uri=True)
+        return sqlite3.connect(self.db_path.absolute().as_uri() + "?mode=ro", uri=True)
 
     def _validate_table_name(self, table_name: str) -> None:
         """Validate table name against known allowed tables to prevent SQL injection."""
@@ -28,9 +29,10 @@ class SQLiteReader:
     def list_tables(self) -> List[str]:
         """List all tables present in the database."""
         query = "SELECT name FROM sqlite_master WHERE type='table';"
-        with self._get_connection() as conn:
-            cursor = conn.execute(query)
-            tables = [row[0] for row in cursor.fetchall()]
+        with closing(self._get_connection()) as conn:
+            with conn:
+                cursor = conn.execute(query)
+                tables = [row[0] for row in cursor.fetchall()]
         return tables
 
     def table_exists(self, table_name: str) -> bool:
@@ -46,9 +48,10 @@ class SQLiteReader:
             return 0
 
         query = f"SELECT COUNT(*) FROM {table_name}"
-        with self._get_connection() as conn:
-            cursor = conn.execute(query)
-            return cursor.fetchone()[0]
+        with closing(self._get_connection()) as conn:
+            with conn:
+                cursor = conn.execute(query)
+                return cursor.fetchone()[0]
 
     def read_table(self, table_name: str) -> pd.DataFrame:
         """Read an entire table into a pandas DataFrame."""
@@ -57,8 +60,9 @@ class SQLiteReader:
             return pd.DataFrame()
 
         query = f"SELECT * FROM {table_name}"
-        with self._get_connection() as conn:
-            return pd.read_sql_query(query, conn)
+        with closing(self._get_connection()) as conn:
+            with conn:
+                return pd.read_sql_query(query, conn)
 
     def read_columns(self, table_name: str, columns: List[str]) -> pd.DataFrame:
         """Read specific columns from a table."""
@@ -77,12 +81,13 @@ class SQLiteReader:
         cols_str = ", ".join(columns)
         query = f"SELECT {cols_str} FROM {table_name}"
 
-        with self._get_connection() as conn:
-            # We can let SQLite catch missing columns natively, but we will catch the sqlite3.OperationalError
-            try:
-                return pd.read_sql_query(query, conn)
-            except (sqlite3.OperationalError, pd.errors.DatabaseError) as e:
-                raise ValueError(f"Failed to read columns: {e}")
+        with closing(self._get_connection()) as conn:
+            with conn:
+                # We can let SQLite catch missing columns natively, but we will catch the sqlite3.OperationalError
+                try:
+                    return pd.read_sql_query(query, conn)
+                except (sqlite3.OperationalError, pd.errors.DatabaseError) as e:
+                    raise ValueError(f"Failed to read columns: {e}")
 
     def read_top(self, table_name: str, limit: int = 10) -> pd.DataFrame:
         """Read top N rows from a table."""
@@ -94,8 +99,9 @@ class SQLiteReader:
             return pd.DataFrame()
 
         query = f"SELECT * FROM {table_name} LIMIT ?"
-        with self._get_connection() as conn:
-            return pd.read_sql_query(query, conn, params=(limit,))
+        with closing(self._get_connection()) as conn:
+            with conn:
+                return pd.read_sql_query(query, conn, params=(limit,))
 
     # ── UI Query Methods ──────────────────────────────────────────────────
 
@@ -138,8 +144,9 @@ class SQLiteReader:
             return pd.DataFrame()
 
         query = "SELECT * FROM churn_risk_profiles WHERE risk_band IN ('High', 'Critical') ORDER BY risk_score DESC"
-        with self._get_connection() as conn:
-            return pd.read_sql_query(query, conn)
+        with closing(self._get_connection()) as conn:
+            with conn:
+                return pd.read_sql_query(query, conn)
 
     def get_top_recommendations(self, limit: int = 10) -> pd.DataFrame:
         """Return top prioritized recommendations."""
@@ -150,8 +157,9 @@ class SQLiteReader:
             return pd.DataFrame()
 
         query = "SELECT * FROM recommendations ORDER BY priority_score DESC LIMIT ?"
-        with self._get_connection() as conn:
-            return pd.read_sql_query(query, conn, params=(limit,))
+        with closing(self._get_connection()) as conn:
+            with conn:
+                return pd.read_sql_query(query, conn, params=(limit,))
 
     def get_critical_health_scores(self) -> pd.DataFrame:
         """Return health areas with Critical status."""
@@ -159,5 +167,6 @@ class SQLiteReader:
             return pd.DataFrame()
 
         query = "SELECT * FROM health_scores WHERE status = 'Critical'"
-        with self._get_connection() as conn:
-            return pd.read_sql_query(query, conn)
+        with closing(self._get_connection()) as conn:
+            with conn:
+                return pd.read_sql_query(query, conn)

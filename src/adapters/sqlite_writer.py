@@ -1,5 +1,6 @@
 import sqlite3
 import logging
+from contextlib import closing
 from pathlib import Path
 from typing import Dict, List, Literal, Optional
 import pandas as pd
@@ -46,9 +47,10 @@ class SQLiteWriter:
                 )
 
         try:
-            with sqlite3.connect(self.db_path) as conn:
-                df.to_sql(name=table_name, con=conn, if_exists=if_exists, index=False)
-                logger.info("Wrote %d rows to SQLite table '%s'", len(df), table_name)
+            with closing(sqlite3.connect(self.db_path)) as conn:
+                with conn:
+                    df.to_sql(name=table_name, con=conn, if_exists=if_exists, index=False)
+                    logger.info("Wrote %d rows to SQLite table '%s'", len(df), table_name)
         except Exception as e:
             logger.error("Failed to write table '%s' to SQLite: %s", table_name, e)
             raise
@@ -90,10 +92,11 @@ class SQLiteWriter:
         """Return a list of all table names in the database."""
         if not self.db_path.exists():
             return []
-        with sqlite3.connect(self.db_path) as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
-            tables = [row[0] for row in cursor.fetchall()]
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            with conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
+                tables = [row[0] for row in cursor.fetchall()]
         return tables
 
     def read_table(self, table_name: str) -> pd.DataFrame:
@@ -101,8 +104,9 @@ class SQLiteWriter:
         self._validate_table_name(table_name)
         if not self.table_exists(table_name):
             raise ValueError(f"Table '{table_name}' does not exist in {self.db_path}")
-        with sqlite3.connect(self.db_path) as conn:
-            df = pd.read_sql_query(f"SELECT * FROM {table_name}", con=conn)
+        with closing(sqlite3.connect(self.db_path)) as conn:
+            with conn:
+                df = pd.read_sql_query(f"SELECT * FROM {table_name}", con=conn)
         return df
 
     def table_exists(self, table_name: str) -> bool:

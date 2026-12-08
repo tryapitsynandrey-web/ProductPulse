@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 import sqlite3
+from contextlib import closing
 
 from adapters.sqlite_reader import SQLiteReader
 from adapters.sqlite_writer import SQLiteWriter
@@ -255,8 +256,9 @@ def populated_db_path(tmp_path):
 @pytest.fixture
 def empty_db_path(tmp_path):
     db_path = tmp_path / "empty.db"
-    with sqlite3.connect(db_path):
-        pass
+    with closing(sqlite3.connect(db_path)) as conn:
+        with conn:
+            pass
     return db_path
 
 
