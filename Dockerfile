@@ -1,23 +1,30 @@
 FROM python:3.12-slim
 
+COPY --from=ghcr.io/astral-sh/uv:0.10.7 /uv /usr/local/bin/uv
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src:/app \
-    PIP_NO_CACHE_DIR=1 \
+    UV_COMPILE_BYTECODE=0 \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH=/opt/venv/bin:$PATH \
     STREAMLIT_SERVER_HEADLESS=true \
     STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 
 WORKDIR /app
 
-COPY pyproject.toml README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY app ./app
 COPY config ./config
 COPY data ./data
 COPY reports ./reports
 COPY src ./src
 
-RUN python -m pip install --upgrade pip \
-    && python -m pip install .
+RUN uv sync --locked --no-dev --no-editable \
+    && useradd --create-home --uid 10001 app \
+    && chown -R app:app /app/data /app/reports
+
+USER app
 
 EXPOSE 8501
 
