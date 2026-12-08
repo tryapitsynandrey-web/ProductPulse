@@ -53,6 +53,7 @@ def render_customer_360(
             plans = st.multiselect("Plan", get_filter_options(customers, "plan"))
 
         from app.ui_helpers import filter_customer_360
+
         filtered_customers = filter_customer_360(customers, risk_bands, segments, plans)
         search_term = st.text_input("Search Customers", "")
         filtered_customers = filter_dataframe_by_search(

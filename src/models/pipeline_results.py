@@ -5,6 +5,7 @@ from typing import Any
 
 import pandas as pd
 
+
 @dataclass
 class PipelineResult:
     """Structured outcome of a pipeline run."""
@@ -15,7 +16,6 @@ class PipelineResult:
     message: str
     issues: list[str] = field(default_factory=list)
     generated_outputs: list[str] = field(default_factory=list)
-
 
 
 @dataclass

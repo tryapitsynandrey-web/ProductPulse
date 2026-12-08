@@ -200,6 +200,7 @@ def render_top_actions_page(
             ["recommendation_title", "suggested_owner", "target_segment", "expected_action"],
         )
         from app.ui_helpers import summarize_filter_state
+
         st.caption(
             summarize_filter_state(
                 {

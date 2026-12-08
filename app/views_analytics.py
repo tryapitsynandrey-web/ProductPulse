@@ -134,8 +134,7 @@ def render_scenario_simulator(
         )
     with assumption_cols[3]:
         failed_payment_recovery_rate = (
-            st.slider("Failed-payment recovery", min_value=0, max_value=100, value=30, step=1)
-            / 100
+            st.slider("Failed-payment recovery", min_value=0, max_value=100, value=30, step=1) / 100
         )
 
     custom_scenarios = build_custom_scenario_analysis(

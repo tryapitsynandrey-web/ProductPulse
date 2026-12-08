@@ -81,7 +81,9 @@ class KPIEngine:
         """Return a set of customer IDs for all currently active customers."""
         if getattr(self, "_active_ids_cache", None) is None:
             customers = datasets["customers"]
-            self._active_ids_cache = set(customers.loc[customers["is_active"].eq(True), "customer_id"])
+            self._active_ids_cache = set(
+                customers.loc[customers["is_active"].eq(True), "customer_id"]
+            )
         assert self._active_ids_cache is not None
         return self._active_ids_cache
 
@@ -377,7 +379,9 @@ class KPIEngine:
             )
 
         # Avoid copying by operating on the subset and optimizing datetime conversion
-        active_usage.loc[:, "date"] = pd.to_datetime(active_usage["date"], format="mixed", cache=True)
+        active_usage.loc[:, "date"] = pd.to_datetime(
+            active_usage["date"], format="mixed", cache=True
+        )
         active_usage = active_usage.sort_values("date")
 
         # Use the last 3 distinct period dates available
@@ -559,7 +563,9 @@ class KPIEngine:
         usage = usage.copy()
         usage["date"] = pd.to_datetime(usage["date"], format="mixed", cache=True)
         customers = customers.copy()
-        customers["signup_date"] = pd.to_datetime(customers["signup_date"], format="mixed", cache=True)
+        customers["signup_date"] = pd.to_datetime(
+            customers["signup_date"], format="mixed", cache=True
+        )
 
         # Find first date each customer had key_actions > 0
         qualifying = usage[usage["key_actions"] > 0]

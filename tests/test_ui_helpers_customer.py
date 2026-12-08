@@ -416,4 +416,3 @@ def test_summarize_filter_state():
     assert summarize_filter_state({"Priority": ["High"], "Owner": []}) == "Priority: High"
     assert summarize_filter_state({"Priority": []}) == "No filters applied"
     assert summarize_filter_state({"Priority": []}, empty_label="All rows") == "All rows"
-
